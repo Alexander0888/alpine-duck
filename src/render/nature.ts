@@ -198,9 +198,9 @@ function transform(x: number, y: number, z: number, w: number, h: number, d: num
     .scale(new T.Vector3(w, h, d))
     .setPosition(x, y, z)
 }
-function sprig(map: T.Texture, t: { value: number }, s: number) {
+function sprig(map: T.Texture, t: { value: number }, s: number, fade?: { value: number }) {
   const m = new T.MeshLambertMaterial({ map, alphaTest: 0.42, side: T.DoubleSide, vertexColors: true })
-  wind(m, t, s)
+  wind(m, t, s, fade)
   return m
 }
 export function forest(scene: T.Scene, time: { value: number }) {
@@ -382,9 +382,10 @@ export class Meadow {
   grass: T.Material
   blossom: T.Material
   prev = ''
+  radius = { value: 20 }
   constructor(scene: T.Scene, time: { value: number }) {
-    this.grass = sprig(foliage('grass'), time, 0.032)
-    this.blossom = sprig(flowers(), time, 0.029)
+    this.grass = sprig(foliage('grass'), time, 0.032, this.radius)
+    this.blossom = sprig(flowers(), time, 0.029, this.radius)
     const cards = new Cards(),
       fl = new Cards()
     for (let i = 0; i < 3; i++)
@@ -408,6 +409,7 @@ export class Meadow {
       key = [cx, cz, quality, w.site].join(':')
     if (key === this.prev) return
     this.prev = key
+    this.radius.value = r * s - 0.5
     const available = this.patches.filter(
       (v) =>
         Math.abs(v.x - cx) > r || Math.abs(v.z - cz) > r || v.m.userData.key !== quality + 10 * w.site,

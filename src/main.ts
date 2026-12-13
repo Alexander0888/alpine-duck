@@ -66,9 +66,12 @@ async function main() {
     if (!document.pointerLockElement && g.stage === 'playing') pause()
   })
   canvas.addEventListener('pointerdown', (e) => {
-    if (g.stage !== 'playing') return
+    if (g.stage !== 'playing' || document.pointerLockElement === canvas) return
     down = true
     canvas.setPointerCapture(e.pointerId)
+  })
+  canvas.addEventListener('dblclick', () => {
+    if (g.stage === 'playing' && !document.pointerLockElement) ui.capture()
   })
   window.addEventListener('pointerup', () => (down = false))
   window.addEventListener('mousemove', (e) => {

@@ -130,10 +130,22 @@ function range(scene: T.Scene, layer: number) {
         ? lerp(height(dx * base, dz * base) - 7, crest * r, t) + jag * 30 * t
         : r * (t * crest - 0.085 + (0.2 * jag + 0.01 * Math.sin(17 * a)) * Math.sin(t * 3.1))
     pos.setXYZ(i, dx * radius, y, dz * radius)
-    uv.setXY(i, (a * r) / 37, y / 32)
+    // Wrap a whole number of rock tiles around each ridge.
+    uv.setXY(i, (a / (Math.PI * 2)) * Math.round((Math.PI * 2 * r) / 37), y / 32)
   }
   geom.computeVertexNormals()
   const nor = geom.getAttribute('normal')
+  // Both copies of the north meridian must share lighting and the snow mask.
+  for (let row = 0; row <= rows; row++) {
+    const left = row * (columns + 1)
+    const right = left + columns
+    const n = new T.Vector3()
+      .fromBufferAttribute(nor, left)
+      .add(new T.Vector3().fromBufferAttribute(nor, right))
+      .normalize()
+    nor.setXYZ(left, n.x, n.y, n.z)
+    nor.setXYZ(right, n.x, n.y, n.z)
+  }
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i),
       slope = Math.abs(nor.getY(i)),

@@ -50,7 +50,7 @@ export async function preload(progress: (value: number) => void) {
     ...models.map(async (key) => {
       const glb = await loader.parseAsync(await (await read('models/' + key + '.glb')).arrayBuffer(), '')
       const m = glb.scene.getObjectByProperty('isMesh', true) as typeof assets.models.duck
-      if (!m) throw Error('Повреждена модель ' + key)
+      if (!m?.material.map) throw Error('Повреждена модель ' + key)
       m.geometry.computeBoundingBox()
       m.castShadow = m.receiveShadow = true
       assets.models[key] = m
@@ -90,10 +90,11 @@ export function mesh<G extends T.BufferGeometry, M extends T.Material>(
   return obj
 }
 export const sightTarget = new T.Vector3()
-export function wind(mat: T.Material, t: { value: number }, force: number) {
-  mat.customProgramCacheKey = () => String(force)
+export function wind(mat: T.Material, t: { value: number }, force: number, fade?: { value: number }) {
+  mat.customProgramCacheKey = () => String(force) + '-' + Boolean(fade)
   mat.onBeforeCompile = (s) => {
     s.uniforms.windTime = t
+    s.uniforms.meadowRadius = fade ?? { value: 0 }
     s.uniforms.sightTarget = { value: sightTarget }
     s.fragmentShader =
       'varying float clearView;\n' +
@@ -106,7 +107,7 @@ export function wind(mat: T.Material, t: { value: number }, force: number) {
   `,
       )
     s.vertexShader =
-      'uniform float windTime;uniform vec3 sightTarget;varying float clearView;\n' +
+      'uniform float windTime;uniform float meadowRadius;uniform vec3 sightTarget;varying float clearView;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `
@@ -120,6 +121,11 @@ export function wind(mat: T.Material, t: { value: number }, force: number) {
     float f=clamp(dot(axis,worldWind-cameraPosition)/max(dot(axis,axis),.01),0.,1.);
     clearView=length(worldWind-cameraPosition-axis*f);
     if(f>=.999) clearView+=.34;
+    if(meadowRadius>0.){
+      float distanceFade=smoothstep(.4*meadowRadius,meadowRadius,distance(worldWind.xz,sightTarget.xz));
+      transformed.y*=1.-distanceFade;
+      transformed.xz*=1.-distanceFade*.98;
+    }
     transformed.x+=sin(windTime*1.62+worldWind.x*.79+worldWind.z*.94)*${force.toFixed(4)}*uv.y;
   `,
       )
