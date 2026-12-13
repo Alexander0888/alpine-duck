@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152b26" />
+    <meta
+      name="description"
+      content="Исследуй альпийскую деревню, уходи от охотников и найди амбар с уткой на двери."
+    />
+    <title>Утка в Альпах</title>
+    <link rel="icon" href="./duck.svg" />
+    <link rel="stylesheet" href="./src/ui/theme.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Игра Утка в Альпах"></canvas>
+    <div id="hud" hidden>
+      <div id="hearts"></div>
+      <div id="mission">
+        <span id="objective">Найди амбар</span>
+        <div id="compass"></div>
+      </div>
+      <div id="toast" role="status"></div>
+      <div id="danger"></div>
+      <div id="meter">
+        <svg viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 23c9-1 15-1 18-5l-8-1c5 0 11-1 13-6l-10 1c7-2 12-5 13-10L12 6C6 8 5 16 4 23Z" />
+        </svg>
+        <div class="bar"><b id="energy"></b></div>
+      </div>
+      <div id="hide">
+        Прячемся...
+        <div class="bar"><b></b></div>
+      </div>
+      <div id="alarm"></div>
+      <div id="damage"></div>
+    </div>
+    <main id="screen" class="loading">
+      <div class="load">
+        <div class="crest"></div>
+        <h2>Утка в Альпах</h2>
+        <div class="bar"><b id="progress" style="width: 0"></b></div>
+        <p id="status" role="status">Загружаем долину…</p>
+      </div>
+    </main>
+    <noscript>Для игры включи JavaScript в браузере.</noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
